@@ -27,9 +27,12 @@ ambient_chid='00000'                # ここにAmbientで取得したチャネ�
 ambient_wkey='0123456789abcdef'     # ここにはライトキーを入力
 ambient_board_id='00000'            # ここにはAmbientのボードIDを入力(省略可)
 ambient_interval = 30               # Ambientへの送信間隔
+ambient_ip='127.0.0.1'              # AmbientサーバーのIPアドレス
+ambient_https=False                 # HTTPSを使用する場合はTrue（uAmbientはFalse）
 time_toAmbient = 0                  # Ambient 送信時刻をセット
 
-url_s = 'https://ambidata.io/api/v2/channels/'+ambient_chid+'/data' # アクセス先
+ambient_scheme = 'https' if ambient_https else 'http'
+url_s = ambient_scheme+'://'+ambient_ip+'/api/v2/channels/'+ambient_chid+'/data'
 head_dict = {'Content-Type':'application/json'} # ヘッダを変数head_dictへ
 
 # 補正用(表示のみ・保存データは補正されない)
@@ -333,7 +336,7 @@ def wsgi_app(environ, start_response):              # HTTPアクセス受信時�
                             filename = 'log_' + dev[0:7] + '.csv'
                             html += dev[0:7] + '<br>[<a href="' + filename + '">csv</a>]'
                             if ambient_board_id != '00000' and dev[0:7] == ambient_device:
-                                html += '[<a href="https://ambidata.io/bd/board.html?id=' + ambient_board_id + '">Ambient</a>]'
+                                html += '[<a href="http://' + ambient_ip +'/bd/board.html?id=' + ambient_board_id + '">Ambient</a>]'
                             html += '</td>'
                         elif dev[0:5] in filter_dev:
                             html += '<a href="?hist=' + dev[0:7] + '">' + dev[0:7] + '</td>'
@@ -391,7 +394,7 @@ def wsgi_app(environ, start_response):              # HTTPアクセス受信時�
                 j += 1
 
     html += '<tr><td colspan=7 align=right>'
-    html += '<div><font size=2>Usage: http://127.0.0.1'
+    html += '<div><font size=2>Usage: http://' + ambient_ip
     if http_port != 80:
         html += ':' + str(http_port)
     html += '/?{devices|items}[&device=name][&item=name][&hist=device_name]</font></div>\n'
