@@ -20,7 +20,7 @@
 # - 送信するJSON形式の例: {'writeKey': 'ambient_wkey', 'd1': 25.0, 'd2': 60.0}
 #
 # 最新版(2026年の年末に作成予定)：
-# https://bokunimo.net/git/udp/blob/master/uAmbient
+# https://bokunimo.net/git/uAmbient
 #
 #                                          Copyright (c) 2026-2027 Wataru KUNINO
 ################################################################################
