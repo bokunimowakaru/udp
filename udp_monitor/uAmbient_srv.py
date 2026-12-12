@@ -53,7 +53,7 @@ http_port = HTTP_PORT
 
 
 def log_filename(channel_id, data_name):
-    return "log_{0}_{1}.csv".format(channel_id, data_name)
+    return "log_ch{0}_d{1}.csv".format(channel_id, data_name)
 
 
 def valid_number(value):
