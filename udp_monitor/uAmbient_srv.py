@@ -53,7 +53,7 @@ http_port = HTTP_PORT
 
 
 def log_filename(channel_id, data_name):
-    return "log_ch{0}{1}.csv".format(channel_id, data_name)
+    return "log_ch{0}_{1}.csv".format(channel_id, data_name)
 
 
 def valid_number(value):
@@ -351,22 +351,24 @@ def wsgi_app(environ, start_response):
     filename = path.lstrip("/")
     parts = filename.split("_")
     if len(parts) == 3 and parts[0] == "log" and parts[2].endswith(".csv"):
-        channel_id = parts[1]
-        data_name = parts[2][:-4]
-        if data_name.startswith("d") and data_name[1:].isdigit():
-            disk_filename = log_filename(channel_id, data_name)
-            try:
-                with open(disk_filename, "r", encoding="utf-8", newline="") as fp:
-                    body = fp.read()
-            except OSError:
-                return text_response(start_response, "404 Not Found", "Not Found")
-            encoded = body.encode("utf-8")
-            start_response("200 OK", [
-                ("Content-Type", "text/csv; charset=utf-8"),
-                ("Content-Disposition", 'attachment; filename="{0}"'.format(disk_filename)),
-                ("Content-Length", str(len(encoded))),
-            ])
-            return [encoded]
+        channel_name = parts[1]
+        if channel_name.startswith("ch") and channel_name[2:].isdigit():
+            channel_id = parts[1][2:]
+            data_name = parts[2][:-4]
+            if data_name.startswith("d") and data_name[1:].isdigit():
+                disk_filename = log_filename(channel_id, data_name)
+                try:
+                    with open(disk_filename, "r", encoding="utf-8", newline="") as fp:
+                        body = fp.read()
+                except OSError:
+                    return text_response(start_response, "404 Not Found", "Not Found")
+                encoded = body.encode("utf-8")
+                start_response("200 OK", [
+                    ("Content-Type", "text/csv; charset=utf-8"),
+                    ("Content-Disposition", 'attachment; filename="{0}"'.format(disk_filename)),
+                    ("Content-Length", str(len(encoded))),
+                ])
+                return [encoded]
     return text_response(start_response, "404 Not Found", "Not Found")
 
 
